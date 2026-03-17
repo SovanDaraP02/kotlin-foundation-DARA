@@ -1,17 +1,29 @@
 package day2
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Snippet 4 — List element access may be null
+// COMMIT: fix: resolve NPE in getFirstAdmin list access
+//
+// WHAT I FIXED:
+//   - Line 14: return first.uppercase()
+//   - firstOrNull() returns String? (nullable) — it returns null when no admin
+//     is found in the list
+//   - Calling .uppercase() directly on a nullable type causes a crash
+//
+// ERROR I GOT:
+//   - Kotlin compile error: "Only safe (?.) or non-null asserted (!!.) calls
+//     allowed on a nullable receiver of type String?"
+//   - Would crash at runtime when list has no admin_ user
+//
+// HOW I SOLVED IT:
+//   - Changed first.uppercase() → first?.uppercase() ?: "No admin found"
+//   - ?. safely calls uppercase() only if first is not null
+//   - ?: "No admin found" returns a friendly message when no admin exists
+//     instead of crashing the program
 // ──────────────────────────────────────────────────────────────────────────────
-// TODO: Handle the case where the list may be empty or contain nulls.
-//       Rules:
-//         - Use ?. and ?: only — do NOT use !!
-//         - If no admin is found, return "No admin found"
-//         - One fix = one commit: fix: resolve NPE in getFirstAdmin list access
 
 fun getFirstAdmin(users: List<String?>): String {
     val first = users.firstOrNull { it?.startsWith("admin_") == true }
-    return first.uppercase() // 💥 CRASH: first is String? not String
+    return first?.uppercase() ?: "No admin found"
 }
 
 fun main() {

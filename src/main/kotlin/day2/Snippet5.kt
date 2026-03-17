@@ -1,22 +1,35 @@
 package day2
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Snippet 5 — Mixed null safety anti-patterns (hardest)
+// COMMIT: fix: resolve NPE in formatProduct anti-patterns
+//
+// WHAT I FIXED:
+//   - Line 16: val name = product!!.name!!   → used !! twice (dangerous)
+//   - Line 17: val price = product!!.price!! → used !! twice (dangerous)
+//   - Line 18: "$name costs $" + price.toString() → unsafe string concatenation
+//
+// ERRORS I GOT:
+//   - !! forces a nullable to be non-null — if product, name, or price is null,
+//     !! throws a KotlinNullPointerException immediately with no fallback
+//   - formatProduct(null) → crash on product!!
+//   - formatProduct(Product(null, null)) → crash on name!! and price!!
+//
+// HOW I SOLVED IT:
+//   1. Replaced product!!.name!! → product?.name ?: "Unknown product"
+//      - ?. safely accesses name only if product is not null
+//      - ?: provides fallback "Unknown product" if name is null
+//   2. Replaced product!!.price!! → product?.price ?: 0.0
+//      - Same pattern — safe access with 0.0 as fallback
+//   3. Replaced string concatenation → "$name costs $$price"
+//      - Kotlin String template is cleaner and safer than + concatenation
 // ──────────────────────────────────────────────────────────────────────────────
-// TODO: Rewrite using Kotlin idioms.
-//       Rules:
-//         - Remove ALL !! usages — replace with ?. and ?:
-//         - Use String templates instead of + concatenation
-//         - If name is missing, use "Unknown product"
-//         - If price is missing, use 0.0
-//         - One fix = one commit: fix: resolve NPE in formatProduct anti-patterns
 
 data class Product(val name: String?, val price: Double?)
 
 fun formatProduct(product: Product?): String {
-    val name = product!!.name!!       // 💥 !! used twice
-    val price = product!!.price!!     // 💥 !! used twice
-    return "$name costs $" + price.toString() // unsafe + concatenation
+    val name = product?.name ?: "Unknown product"
+    val price = product?.price ?: 0.0
+    return "$name costs $$price"
 }
 
 fun main() {

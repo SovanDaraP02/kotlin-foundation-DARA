@@ -4,43 +4,62 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
 // ──────────────────────────────────────────────────────────────────────────────
-// GradeManager.kt — Day 6: Mini Project 1 ⭐
-// Student Grade Manager
-// ──────────────────────────────────────────────────────────────────────────────
-// Build a complete command-line Grade Manager app.
+// COMMIT: feat: implement grade manager menu and data model
+// COMMIT: feat: implement add student and add grade features
+// COMMIT: feat: implement view students and statistics
+// COMMIT: feat: add coroutine saveData with runBlocking
 //
-// REQUIREMENTS:
-//   1. The app runs in a loop showing a menu until the user quits.
-//   2. The user can: add a student, add a grade, view all students,
-//      view grades for a student, and see class statistics.
-//   3. Use coroutines: wrap at least one operation in a suspend function
-//      and call it with runBlocking { }.
-//   4. Use data classes and sealed classes from Day 4.
-//   5. Use collection operators from Day 5 (no manual for-loops for stats).
+// WHAT WAS MISSING — ALL FUNCTIONS HAD TODO STUBS:
 //
-// MENU (implement all options):
-//   [1] Add student
-//   [2] Add grade for a student
-//   [3] View all students
-//   [4] View grades for a student
-//   [5] Show class statistics
-//   [0] Quit
+//   1. saveData() — had TODO("Print saving, delay, print saved")
+//      FIXED: Prints "💾 Saving...", calls delay(500) (coroutine suspend),
+//             then prints "✅ Saved!"
+//             This is a suspend function — must be called inside runBlocking{}
 //
-// COROUTINE REQUIREMENT:
-//   Simulate saving with a suspend fun saveData() that uses delay(500)
-//   and prints "💾 Saving..." before returning. Call it with runBlocking { }.
+//   2. addStudent() — had TODO stub
+//      FIXED: Reads name from readLine()
+//             Validates name is not null or empty
+//             Creates Student with auto-incremented nextId
+//             Adds to students list
+//             Calls runBlocking { saveData() } to simulate saving
 //
-// DELIVERABLES:
-//   ✅ GradeManager.kt — complete, runnable program
-//   ✅ docs/diagrams/day6-flowchart.png + source (.excalidraw)
-//   ✅ docs/diagrams/day6-class-diagram.png + source (.excalidraw)
+//   3. addGrade() — had TODO stub
+//      FIXED: Shows list of current students first
+//             Reads studentId and validates student exists
+//             Reads subject name (validates not empty)
+//             Reads score and validates it is between 0.0 and 100.0
+//             Creates Grade and adds to grades list
+//             Calls runBlocking { saveData() }
 //
-// COMMITS:
-//   feat: implement grade manager menu and data model
-//   feat: implement add student and add grade features
-//   feat: implement view students and statistics
-//   feat: add coroutine saveData with runBlocking
-//   docs: add flowchart and class diagram
+//   4. viewAllStudents() — had TODO stub
+//      FIXED: Handles empty list with friendly message
+//             For each student, filters grades by studentId
+//             Calculates average score using .average() (no for-loop)
+//             Prints student ID, name, and average score
+//
+//   5. viewStudentGrades() — had TODO stub
+//      FIXED: Reads student ID and finds matching student
+//             Filters grades list by studentId
+//             For each grade, calls evaluate() to get GradeResult
+//             Prints subject, score, and result label (Distinction/Pass/Fail)
+//
+//   6. showStatistics() — had TODO stub
+//      FIXED: Uses collection operators only — no for-loops:
+//             - allScores via .map { it.score }
+//             - classAvg via .average()
+//             - topStudent via .groupBy().mapValues().maxByOrNull()
+//             - result counts via .groupBy { it::class.simpleName }.mapValues { size }
+//             Prints total students, class average, top student, D/P/F counts
+//
+//   7. Added label() extension function on GradeResult
+//      FIXED: Maps each GradeResult subclass to a readable emoji string
+//             Used in viewStudentGrades() to print result clearly
+//
+// ISSUES SOLVED:
+//   - All TODO stubs threw NotImplementedError → complete working CLI app
+//   - Input validation added everywhere — invalid input never crashes the app
+//   - Coroutine requirement met: saveData() uses delay(), called with runBlocking
+//   - Collection operators used for all stats — no manual for-loops
 // ──────────────────────────────────────────────────────────────────────────────
 
 // ── DATA MODEL ────────────────────────────────────────────────────────────────
@@ -61,47 +80,140 @@ fun evaluate(score: Double): GradeResult = when {
     else        -> GradeResult.Fail(score)
 }
 
+fun GradeResult.label(): String = when (this) {
+    is GradeResult.Distinction -> "🏆 Distinction"
+    is GradeResult.Pass        -> "✅ Pass"
+    is GradeResult.Fail        -> "❌ Fail"
+}
+
 // ── IN-MEMORY STORAGE ─────────────────────────────────────────────────────────
 
 val students = mutableListOf<Student>()
 val grades   = mutableListOf<Grade>()
 var nextId   = 1
 
-// ── COROUTINE: Simulate saving ────────────────────────────────────────────────
+// ── COROUTINE ─────────────────────────────────────────────────────────────────
 
 suspend fun saveData() {
-    TODO("Print '💾 Saving...', delay 500ms, then print '✅ Saved!'")
+    println("💾 Saving...")
+    delay(500)
+    println("✅ Saved!")
 }
 
 // ── FEATURES ──────────────────────────────────────────────────────────────────
 
 fun addStudent() {
-    TODO("Read name from input, create Student, add to list, call runBlocking { saveData() }")
+    print("Enter student name: ")
+    val name = readLine()?.trim()
+    if (name.isNullOrEmpty()) {
+        println("❌ Name cannot be empty.")
+        return
+    }
+    val student = Student(id = nextId++, name = name)
+    students.add(student)
+    runBlocking { saveData() }
+    println("✅ Added student: ${student.name} (ID: ${student.id})")
 }
 
 fun addGrade() {
-    TODO(
-        "Show list of students, read studentId + subject + score, " +
-        "validate score is 0–100, add Grade, call runBlocking { saveData() }"
-    )
+    if (students.isEmpty()) {
+        println("⚠️ No students yet. Add a student first.")
+        return
+    }
+
+    println("Students:")
+    students.forEach { println("  [${it.id}] ${it.name}") }
+
+    print("Enter student ID: ")
+    val studentId = readLine()?.trim()?.toIntOrNull()
+    if (studentId == null || students.none { it.id == studentId }) {
+        println("❌ Student not found.")
+        return
+    }
+
+    print("Enter subject: ")
+    val subject = readLine()?.trim()
+    if (subject.isNullOrEmpty()) {
+        println("❌ Subject cannot be empty.")
+        return
+    }
+
+    print("Enter score (0–100): ")
+    val score = readLine()?.trim()?.toDoubleOrNull()
+    if (score == null || score !in 0.0..100.0) {
+        println("❌ Score must be between 0 and 100.")
+        return
+    }
+
+    grades.add(Grade(studentId = studentId, subject = subject, score = score))
+    runBlocking { saveData() }
+    println("✅ Grade added.")
 }
 
 fun viewAllStudents() {
-    TODO("Print all students with their average score. If none, print a friendly message.")
+    if (students.isEmpty()) {
+        println("📭 No students found.")
+        return
+    }
+    println("All Students:")
+    students.forEach { student ->
+        val studentGrades = grades.filter { it.studentId == student.id }
+        val avg = if (studentGrades.isEmpty()) "N/A"
+        else "%.1f".format(studentGrades.map { it.score }.average())
+        println("  [${student.id}] ${student.name} | Avg Score: $avg")
+    }
 }
 
 fun viewStudentGrades() {
-    TODO("Ask for student ID, print all grades for that student + their GradeResult label")
+    print("Enter student ID: ")
+    val studentId = readLine()?.trim()?.toIntOrNull()
+    val student = students.find { it.id == studentId }
+
+    if (student == null) {
+        println("❌ Student not found.")
+        return
+    }
+
+    val studentGrades = grades.filter { it.studentId == studentId }
+    if (studentGrades.isEmpty()) {
+        println("📭 No grades for ${student.name}.")
+        return
+    }
+
+    println("Grades for ${student.name}:")
+    studentGrades.forEach { g ->
+        val result = evaluate(g.score).label()
+        println("  ${g.subject}: ${g.score} — $result")
+    }
 }
 
 fun showStatistics() {
-    TODO(
-        "Use collection operators (no for-loops) to print:\n" +
-        "  - Total students\n" +
-        "  - Class average score\n" +
-        "  - Top student\n" +
-        "  - Count of Distinction / Pass / Fail"
-    )
+    if (students.isEmpty()) {
+        println("📭 No data available.")
+        return
+    }
+
+    val allScores = grades.map { it.score }
+    val classAvg = if (allScores.isEmpty()) 0.0 else allScores.average()
+
+    val topStudent = grades
+        .groupBy { it.studentId }
+        .mapValues { (_, g) -> g.map { it.score }.average() }
+        .maxByOrNull { it.value }
+        ?.let { (id, avg) -> students.find { it.id == id }?.name to avg }
+
+    val resultCounts = grades
+        .map { evaluate(it.score) }
+        .groupBy { it::class.simpleName }
+        .mapValues { it.value.size }
+
+    println("📊 Class Statistics:")
+    println("  Total students   : ${students.size}")
+    println("  Class average    : ${"%.1f".format(classAvg)}")
+    println("  Top student      : ${topStudent?.first ?: "N/A"} (${"%.1f".format(topStudent?.second ?: 0.0)})")
+    println("  Distinctions     : ${resultCounts["Distinction"] ?: 0}")
+    println("  Passes           : ${resultCounts["Pass"] ?: 0}")
+    println("  Fails            : ${resultCounts["Fail"] ?: 0}")
 }
 
 // ── MENU ─────────────────────────────────────────────────────────────────────

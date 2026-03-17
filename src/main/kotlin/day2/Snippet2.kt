@@ -1,18 +1,28 @@
 package day2
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Snippet 2 — Config value parsed from environment
+// COMMIT: fix: resolve NPE in getServerPort env variable
+//
+// WHAT I FIXED:
+//   - Line 15: return portStr.toInt()
+//   - portStr is String? (nullable) — System.getenv("PORT") returns null
+//     when the PORT environment variable is not set on the machine
+//
+// ERROR I GOT:
+//   - Kotlin compile error: "Only safe (?.) or non-null asserted (!!.) calls allowed
+//     on a nullable receiver of type String?"
+//   - Would also crash at runtime with NullPointerException if somehow passed
+//
+// HOW I SOLVED IT:
+//   - Changed portStr.toInt() → portStr?.toIntOrNull() ?: 8080
+//   - toIntOrNull() is safer than toInt() — returns null instead of throwing
+//     an exception if the string is not a valid number
+//   - ?: 8080 provides a default port when PORT is not set
 // ──────────────────────────────────────────────────────────────────────────────
-// TODO: Fix the crash when PORT is not set in environment.
-//       Rules:
-//         - Use ?. and ?: only — do NOT use !!
-//         - Default port should be 8080 when PORT env variable is missing
-//         - Use toIntOrNull() instead of toInt()
-//         - One fix = one commit: fix: resolve NPE in getServerPort env variable
 
 fun getServerPort(): Int {
     val portStr: String? = System.getenv("PORT")
-    return portStr.toInt() // 💥 CRASH: portStr is null when PORT is not set
+    return portStr?.toIntOrNull() ?: 8080
 }
 
 fun main() {

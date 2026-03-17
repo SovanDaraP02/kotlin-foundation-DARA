@@ -1,18 +1,21 @@
 package day1
 
 // ──────────────────────────────────────────────────────────────────────────────
-// Main.kt — Day 1: Hello World
-// ──────────────────────────────────────────────────────────────────────────────
-// TODO: Write your first Kotlin program.
-//
-// REQUIREMENTS:
-//   1. Print "Hello, World!" to the console.
-//   2. Add a second println with your name: "My name is [your name]"
-//   3. Run it successfully using the ▶ button next to fun main()
-//
 // COMMIT: feat: initial hello world
+//
+// WHAT I FIXED:
+//   - main() was completely empty with only a TODO comment
+//   - Nothing would print when running the program
+//
+// WHAT I DID:
+//   1. Added println("Hello, World!") — satisfies requirement 1
+//   2. Added println("My name is DARA") — satisfies requirement 2
+//
+// ISSUE SOLVED:
+//   - Program had no output at all → now prints 2 lines successfully
 // ──────────────────────────────────────────────────────────────────────────────
 
 fun main() {
-    // ✏️ YOUR CODE HERE
+    println("Hello, World!")
+    println("My name is DARA")
 }

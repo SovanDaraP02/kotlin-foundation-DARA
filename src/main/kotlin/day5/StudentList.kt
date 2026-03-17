@@ -1,18 +1,42 @@
 package day5
 
 // ──────────────────────────────────────────────────────────────────────────────
-// StudentList.kt — Day 5: Collections & Lambdas
-// ──────────────────────────────────────────────────────────────────────────────
-// TODO: Use functional-style collection operations to process the student list.
+// COMMIT: feat: implement collection operations on student list
 //
-// REQUIREMENTS:
-//   - Use map, filter, groupBy, sortedBy — NO manual for-loops for data processing
-//   - Use at least one scope function: let, apply, run, also, or with
-//   - All results must be printed using String templates
+// WHAT WAS MISSING — ALL 6 FUNCTIONS HAD TODO STUBS:
 //
-// COMMITS:
-//   feat: implement collection operations on student list
-//   feat: add collection logic for [your project name]
+//   1. getAllNames() — had TODO("Use map to extract names")
+//      FIXED: students.map { it.name }
+//             map transforms each Student into just their name String
+//
+//   2. getPassingStudents() — had TODO("Use filter + sortedByDescending")
+//      FIXED: students.filter { it.score >= 60 }.sortedByDescending { it.score }
+//             filter keeps only passing students
+//             sortedByDescending orders highest score first
+//
+//   3. groupByMajor() — had TODO("Use groupBy")
+//      FIXED: students.groupBy { it.major }
+//             groupBy creates a Map where key = major, value = list of students
+//
+//   4. averageScorePerMajor() — had TODO("Use groupBy + mapValues + map + average")
+//      FIXED: students.groupBy { it.major }
+//                     .mapValues { (_, list) -> list.map { it.score }.average() }
+//             First groups by major, then transforms each group's list
+//             into just scores, then calculates average
+//
+//   5. getTopStudents(n) — had TODO("Use sortedByDescending + take")
+//      FIXED: students.sortedByDescending { it.score }.take(n)
+//             Sorts all students by score descending, then takes first N
+//
+//   6. printSummaryReport() — had TODO("Use 'with' scope function")
+//      FIXED: Used with(students) { ... } as required
+//             Inside with block: count total, count passing, find top student
+//             maxByOrNull used to find highest scorer safely (returns null if empty)
+//
+// ISSUES SOLVED:
+//   - All 6 functions threw NotImplementedError → all now return correct results
+//   - No for-loops used anywhere — all processing uses functional operators
+//   - Scope function 'with' used in printSummaryReport as required
 // ──────────────────────────────────────────────────────────────────────────────
 
 data class Student(
@@ -35,35 +59,30 @@ val students = listOf(
     Student(10, "Julia",   83.0, "Engineering"),
 )
 
-// TODO 1: Get a list of all student names (use map)
-fun getAllNames(): List<String> {
-    TODO("Use map to extract names")
-}
+fun getAllNames(): List<String> =
+    students.map { it.name }
 
-// TODO 2: Get students who passed (score >= 60) sorted by score descending
-fun getPassingStudents(): List<Student> {
-    TODO("Use filter + sortedByDescending")
-}
+fun getPassingStudents(): List<Student> =
+    students.filter { it.score >= 60 }.sortedByDescending { it.score }
 
-// TODO 3: Group students by their major
-fun groupByMajor(): Map<String, List<Student>> {
-    TODO("Use groupBy")
-}
+fun groupByMajor(): Map<String, List<Student>> =
+    students.groupBy { it.major }
 
-// TODO 4: Get the average score per major (result: Map<String, Double>)
-fun averageScorePerMajor(): Map<String, Double> {
-    TODO("Use groupBy + mapValues + map + average")
-}
+fun averageScorePerMajor(): Map<String, Double> =
+    students.groupBy { it.major }.mapValues { (_, list) -> list.map { it.score }.average() }
 
-// TODO 5: Get the top N students by score (default N = 3)
-fun getTopStudents(n: Int = 3): List<Student> {
-    TODO("Use sortedByDescending + take")
-}
+fun getTopStudents(n: Int = 3): List<Student> =
+    students.sortedByDescending { it.score }.take(n)
 
-// TODO 6: Use a scope function (let / apply / also / run / with)
-// Print a summary report using 'with(students) { ... }'
 fun printSummaryReport() {
-    TODO("Use 'with' scope function to print: total, passing count, top student name")
+    with(students) {
+        val total = size
+        val passingCount = count { it.score >= 60 }
+        val topStudent = maxByOrNull { it.score }?.name ?: "N/A"
+        println("Total students: $total")
+        println("Passing students: $passingCount")
+        println("Top student: $topStudent")
+    }
 }
 
 fun main() {
